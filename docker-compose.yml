@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  qa-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nopcommerce_qa
+    environment:
+      - BASE_URL=https://demo.nopcommerce.com
+      - BROWSER=chromium
+      - HEADLESS=true
+      - SLOW_MO=0
+    volumes:
+      # Mount reports folder so HTML report is available on the host
+      - ./reports:/app/reports
+    command: >
+      pytest --tb=short -v
+             --html=reports/report.html
+             --self-contained-html
+
+  # Run only smoke tests
+  qa-smoke:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nopcommerce_qa_smoke
+    environment:
+      - BASE_URL=https://demo.nopcommerce.com
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    command: >
+      pytest -m smoke --tb=short -v
+             --html=reports/smoke_report.html
+             --self-contained-html
+
+  # Run only edge case tests
+  qa-edge:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nopcommerce_qa_edge
+    environment:
+      - BASE_URL=https://demo.nopcommerce.com
+      - HEADLESS=true
+    volumes:
+      - ./reports:/app/reports
+    command: >
+      pytest -m edge --tb=short -v
+             --html=reports/edge_report.html
+             --self-contained-html
